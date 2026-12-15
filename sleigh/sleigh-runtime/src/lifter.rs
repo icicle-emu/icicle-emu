@@ -124,7 +124,12 @@ impl ResolvedValue {
         match self {
             Self::Const(value, _) => {
                 let mask = if size > 8 { u64::MAX } else { pcode::mask(size as u64 * 8) };
-                Self::Const((value >> offset) & mask, size)
+                // Note: we allow constants in some cases (e.g. when large copies are split into
+                // chunks) that are larger than 128-bits as long the upper bits are zeroed. These
+                // can cause the shift to overflow when applied on a u64, in which case the correct
+                // result is to return 0.
+                let value = value.checked_shr(offset as u32 * 8).unwrap_or(0);
+                Self::Const(value & mask, size)
             }
             Self::Var(var) => Self::Var(var.slice(offset, size)),
         }

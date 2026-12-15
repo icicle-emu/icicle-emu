@@ -66,7 +66,7 @@ fn parse_hex_string(bytes: &str) -> Option<Vec<u8>> {
     }
     let mut out = vec![];
     for pair in bytes.as_chunks::<2>().0 {
-        out.push(((pair[0] as char).to_digit(16)? << 8 | (pair[1] as char).to_digit(16)?) as u8);
+        out.push(((pair[0] as char).to_digit(16)? << 4 | (pair[1] as char).to_digit(16)?) as u8);
     }
 
     Some(out)
